@@ -131,7 +131,7 @@
         }catch{}finally{clearTimeout(timeout);}
       }
       if(!success)osmStatus=osmStops.length?'osmCachedError':empty?'osmEmpty':'osmError';
-      mergeData();if(active)render();
+      mergeData();if(active){render();}else{renderFilters();renderList(visibleStops());}
     }finally{osmLoading=false;updateOsmStatus();setTimeout(updateOsmStatus,60000);}
   }
   function maybeLoadOsm(){if(!osmAttempted){osmAttempted=true;if(!readOsmCache())loadOsm();else {renderFilters();render();}}}
@@ -140,11 +140,10 @@
     let key = loading ? 'dataLoading' : source === 'remote' ? 'dataRemote' : source === 'fallback' ? 'dataFallback' : 'dataLocal';
     $('data-label').dataset.i18n=key; $('data-label').textContent=t(key);
     $('data-indicator').classList.toggle('connected', source === 'remote' && !loading);
-    $('reload-data').disabled=loading;
+    $('reload-data').disabled=loading||(!active&&!loaded);
     key=source==='fallback'?'researchFallback':'researchNotice';
     $('notice-text').dataset.i18n=key; $('notice-text').textContent=t(key);
     $('map-notice').classList.toggle('connected',false);
-    $('map-demo-tag').hidden=false;
     updateOsmStatus();
   }
   function renderFilters() {
@@ -159,8 +158,10 @@
   }
   function showLocationMessage(key) {
     locationMessage=key;
-    $('location-message').hidden=!key;
-    $('location-message').textContent=key?t(key):'';
+    // The active blue GPS button already communicates tracking. Keep only actionable feedback.
+    const visible=Boolean(key&&!['locationStopped','locationLive'].includes(key));
+    $('location-message').hidden=!visible;
+    $('location-message').textContent=visible?t(key):'';
   }
   function selectStop(id, fromMap=false) {
     setPanel(true);
@@ -185,17 +186,17 @@
     const sourceLink=linkToSource(stop.source_url,t('sourceLink'));
     const coordsLink=linkToSource(stop.coordinate_source,t('coordinateSource'));
     if(sourceLink||coordsLink){const refs=el('div','stop-sources');if(sourceLink)refs.append(sourceLink);if(coordsLink)refs.append(coordsLink);detail.append(refs);}
-    if(['osm','terminal','planned','imported'].includes(stop.verification_status))detail.append(el('p','detail-notice',t('confirmStop')));
-    if(stop.verification_status==='approximate')detail.append(el('p','detail-notice historical-notice',t('approximateWarning')));
     if(isInBounds(stop.latitude,stop.longitude))detail.append(buildRouteControls());
     else detail.append(el('p','detail-notice',t('noCoordinate')));
     const relevant=findLines(stop).filter(l=>!filter.value||filter.value===l.id);
-    if(relevant.some(line=>line.is_historical))detail.append(el('p','detail-notice historical-notice',t('historyWarning')));
-    else detail.append(el('p','detail-notice',t(isSample(stop)?'demoSchedule':'realSchedule')));
+    if(isSample(stop))detail.append(el('p','detail-notice',t('demoSchedule')));
     if (!relevant.length) detail.append(el('p','schedule-empty',t('noLines')));
     for (const line of relevant) {
       const block=el('div','schedule-block'), heading=el('div','schedule-heading'), badge=el('span','line-badge',line.code); badge.style.backgroundColor=safeColor(line.color);
-      heading.append(badge,el('span','',line.name+(line.is_demo?' · '+t('exampleTag'):''))); block.append(heading);
+      heading.append(badge,el('span','',line.name));
+      if(line.is_historical)heading.append(el('span','schedule-kind',t('historicalShort')));
+      else if(line.is_demo)heading.append(el('span','schedule-kind',t('exampleTag')));
+      block.append(heading);
       const slots=[...new Set(data.times.filter(slot=>slot.stop_id===stop.id && slot.line_id===line.id && (slot.day_type==='daily'||slot.day_type===day.value)).map(slot=>String(slot.departure_time).slice(0,5)))].sort();
       if (slots.length) { const timesEl=el('div','schedule-times'); slots.forEach(slot=>timesEl.append(el('span','time-tag',slot))); block.append(timesEl); }
       else block.append(el('p','schedule-empty',t(line.is_historical&&day.value!=='sunday'?'onlySunday':line.is_historical?'noHistoricalTime':'noSchedules')));
@@ -263,7 +264,6 @@
       tiles.on('tileerror',()=>{tileErrors++;$('tile-message').hidden=false;});
       tiles.on('load',()=>{$('tile-message').hidden=tileErrors===0;});
       tiles.addTo(map); markers=L.layerGroup().addTo(map);
-      map.attributionControl.addAttribution('<a href="https://www.openstreetmap.org/fixthemap">Corrigir mapa / Fix map</a>');
       map.on('click',event=>{
         if(!choosingOrigin&&!choosingDestination)return;
         const {lat,lng}=event.latlng;if(!isInBounds(lat,lng))return;
@@ -418,8 +418,6 @@
     const buttons=el('div','origin-buttons');
     const gps=el('button','origin-button',t('useGps'));gps.type='button';gps.disabled=!map;gps.addEventListener('click',useGpsOrigin);buttons.append(gps);
     const manual=el('button','origin-button',t('chooseOnMap'));manual.type='button';manual.disabled=!map;manual.addEventListener('click',chooseManualOrigin);buttons.append(manual);block.append(buttons);
-    block.append(el('p','route-privacy',t('routePrivacy')));
-    const attribution=linkToSource('https://routing.openstreetmap.de/about.html',t('routeProvider'));if(attribution)block.append(attribution);
     return block;
   }
   function decodePolyline6(encoded){
@@ -495,7 +493,7 @@
       currentClient=client;configured=isConfigured;
       if(switched){loadVersion++;loading=false;loaded=false;}
       if(!loaded&&!loading){renderFilters();render();loadData();}
-      ensureMap().then(()=>{if(active)renderDetail();});maybeLoadOsm();
+      ensureMap().then(()=>{if(active){renderMarkers(visibleStops());renderDetail();}});maybeLoadOsm();
     },
     hide(reset=false){
       active=false;stopTracking();clearRoute(true);resetCustomDestination();

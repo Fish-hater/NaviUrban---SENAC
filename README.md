@@ -1,21 +1,29 @@
-# NaviUrban — SENAC | versão 0.6
+# NaviUrban — SENAC | versão 0.7
 
 Protótipo de mobilidade urbana de Ijuí: HTML, CSS, JavaScript, Leaflet e Supabase. Login, cadastro e configuração pública do Supabase foram preservados. Não depende de Google Maps ou Google Translate.
 
 ## Atualizar o projeto
 
-1. Faça um commit/backup da versão local. Extraia o ZIP e copie **o conteúdo** da pasta NaviUrban-v0.6 por cima dos arquivos do repositório. Não substitua a pasta .git. O index.html deve permanecer na raiz.
-2. Opcional/recomendado: no painel Supabase, abra SQL Editor → New query e execute o conteúdo de `supabase/migration-v0.6.sql`. Pressupõe que o setup inicial já esteja executado. Não apaga usuários, dados ou políticas de acesso. A migração acrescenta metadados, permite coordenadas nulas e insere referências e horários; registros existentes não são sobrescritos. Funciona sem migração mediante a base local, mas a importação permite editar a base pelo Supabase.
+1. Faça um commit/backup da versão local. Extraia o ZIP e copie **o conteúdo** da pasta NaviUrban-v0.7 por cima dos arquivos do repositório. Não substitua a pasta .git. O index.html deve permanecer na raiz.
+2. **Se já executou a migração da v0.6, não precisa executar novamente.** Caso ainda não tenha feito, opcional/recomendado: no painel Supabase, abra SQL Editor → New query e execute o conteúdo de `supabase/migration-v0.6.sql`. Pressupõe que o setup inicial já esteja executado. Não apaga usuários, dados ou políticas de acesso. A migração acrescenta metadados, permite coordenadas nulas e insere referências e horários; registros existentes não são sobrescritos. Funciona sem migração mediante a base local, mas a importação permite editar a base pelo Supabase.
 3. Publique pelo terminal na raiz do repositório:
 
 ```bash
 git status
 git add .
-git commit -m "Importa horarios historicos e referencias de Ijui"
+git commit -m "Simplifica interface mobile e reorganiza avisos"
 git push
 ```
 
 4. Após publicar, abra https://fish-hater.github.io/NaviUrban---SENAC/ (Ctrl+Shift+R). Para testar no próprio computador, execute `python -m http.server 8000` e abra http://localhost:8000. GPS requer HTTPS ou localhost e permissão do navegador.
+
+## Novidades da v0.7
+
+- Painel do mapa mais limpo: removidos os blocos de status do banco, consulta OSM, avisos extensos e legenda flutuante da tela principal.
+- Legenda, informações de horários e controles de atualização ficam em **Como utilizar**, na seção expansível Dados do mapa e atualização.
+- Avisos de privacidade e links explicativos sobre o envio de coordenadas ficam em **Sobre nós**. O consentimento antes do cálculo de rota continua ativo.
+- A localização não mostra mensagens persistentes quando ativada ou desligada; o botão azul confirma o GPS ativo. Erros e mensagens durante a busca do sinal continuam visíveis.
+- Atribuição OpenStreetMap/roteamento é preservada. Dados, login, rotas, horários e configuração Supabase permanecem iguais.
 
 ## Base histórica do PDF fornecido pelo grupo
 

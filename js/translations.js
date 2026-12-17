@@ -473,3 +473,41 @@ Object.assign(window.TRANSLATIONS.en,{
   walkApproximate:'Walk to approximate reference',noCoordinate:'Exact location pending confirmation; directions unavailable.',
   onlySunday:'This file only contains Sunday times.',noHistoricalTime:'Route reference without a listed time in the file.',lineNotes:'Route notes and variants',coordinateSource:'Coordinate source'
 });
+
+// v0.7 — informações auxiliares ficam nas páginas de ajuda, não sobre o mapa.
+Object.assign(window.TRANSLATIONS['pt-BR'],{
+  prototypeTitle:'Protótipo acadêmico',
+  prototypeText:'O NaviUrban é um projeto demonstrativo. As posições aproximadas e os horários servem para apresentar o funcionamento do aplicativo, não como garantia de transporte em operação.',
+  privacyTitle:'Localização e privacidade',
+  gpsPrivacyText:'O GPS usa a localização apenas quando você autoriza. O rastreamento da posição é interrompido ao sair do mapa ou quando a página fica oculta.',
+  osmPrivacyText:'A consulta de pontos do OpenStreetMap utiliza uma área fixa de Ijuí, e não a posição GPS do usuário. Os serviços de mapas e rotas podem receber dados de conexão.',
+  mapDataSource:'Dados cartográficos — OpenStreetMap',
+  gpsGuideText:'Toque no ícone de localização para ativar o GPS. Quando estiver azul, toque novamente para interromper o rastreamento.',
+  legendTitle:'Legenda do mapa',legendStopText:'Referência cadastrada ou registrada no mapa.',legendLocationText:'Posição atualizada pelo GPS do dispositivo.',
+  scheduleGuideTitle:'Sobre os horários e os pontos',diagnosticsTitle:'Dados do mapa e atualização',
+  coverageNotice:'A cobertura do OpenStreetMap pode ser incompleta. As referências cadastradas aparecem mesmo sem essa consulta.'
+});
+Object.assign(window.TRANSLATIONS.es,{
+  prototypeTitle:'Prototipo académico',
+  prototypeText:'NaviUrban es un proyecto demostrativo. Las ubicaciones aproximadas y los horarios muestran el funcionamiento de la aplicación, sin garantizar la prestación actual del transporte.',
+  privacyTitle:'Ubicación y privacidad',
+  gpsPrivacyText:'El GPS utiliza tu ubicación solo cuando lo autorizas. El seguimiento se detiene al salir del mapa o cuando la página queda oculta.',
+  osmPrivacyText:'La consulta de paradas de OpenStreetMap utiliza un área fija de Ijuí, no tu posición GPS. Los servicios de mapas y rutas pueden recibir datos de conexión.',
+  mapDataSource:'Datos cartográficos — OpenStreetMap',
+  gpsGuideText:'Pulsa el icono de ubicación para activar el GPS. Cuando esté azul, púlsalo de nuevo para detener el seguimiento.',
+  legendTitle:'Leyenda del mapa',legendStopText:'Referencia registrada en la base o en el mapa.',legendLocationText:'Posición actualizada por el GPS del dispositivo.',
+  scheduleGuideTitle:'Sobre los horarios y las paradas',diagnosticsTitle:'Datos del mapa y actualización',
+  coverageNotice:'La cobertura de OpenStreetMap puede ser incompleta. Las referencias registradas aparecen incluso sin esta consulta.'
+});
+Object.assign(window.TRANSLATIONS.en,{
+  prototypeTitle:'Academic prototype',
+  prototypeText:'NaviUrban is a demonstration project. Approximate locations and timetables illustrate how the app works; they do not guarantee current bus service.',
+  privacyTitle:'Location and privacy',
+  gpsPrivacyText:'GPS uses your location only with your permission. Tracking stops when you leave the map or hide the page.',
+  osmPrivacyText:'The OpenStreetMap stop lookup uses a fixed area of Ijuí, not your GPS position. Map and routing services may receive connection data.',
+  mapDataSource:'Map data — OpenStreetMap',
+  gpsGuideText:'Tap the location icon to enable GPS. When it turns blue, tap it again to stop tracking.',
+  legendTitle:'Map legend',legendStopText:'A reference registered in the database or on the map.',legendLocationText:'Position updated by your device GPS.',
+  scheduleGuideTitle:'About timetables and stops',diagnosticsTitle:'Map data and refresh',
+  coverageNotice:'OpenStreetMap coverage may be incomplete. Registered references appear even without this lookup.'
+});

@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#124ea0"><title>NaviUrban · Ijuí</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="css/style.css?v=0.6.0">
-<script defer src="js/config.js?v=0.6.0"></script><script defer src="js/translations.js?v=0.6.0"></script><script defer src="js/stop-data.js?v=0.6.0"></script><script defer src="js/imported-stops.js?v=0.6.0"></script><script defer src="js/historical-data.js?v=0.6.0"></script><script defer src="js/mobility.js?v=0.6.0"></script><script defer src="js/app.js?v=0.6.0"></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="css/style.css?v=0.7.0">
+<script defer src="js/config.js?v=0.7.0"></script><script defer src="js/translations.js?v=0.7.0"></script><script defer src="js/stop-data.js?v=0.7.0"></script><script defer src="js/imported-stops.js?v=0.7.0"></script><script defer src="js/historical-data.js?v=0.7.0"></script><script defer src="js/mobility.js?v=0.7.0"></script><script defer src="js/app.js?v=0.7.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="svg-defs" aria-hidden="true"><defs>
@@ -42,8 +42,58 @@
 <p class="switch-auth"><span id="switch-text" data-i18n="newHere">Novo aqui?</span> <a id="switch-link" href="#cadastro" data-i18n="createAccount">Criar conta</a></p>
 <div id="demo-area" class="demo" hidden><button type="button" id="demo-button" class="secondary" data-i18n="demoEnter">Explorar demonstração</button><p data-i18n="demoNotice">Modo de demonstração: não utilize senhas reais.</p></div></div>
 <div class="feature-strip"><span><svg><use href="#route"/></svg><span data-i18n="lines">Linhas de ônibus</span></span><span><svg><use href="#clock"/></svg><span data-i18n="times">Horários</span></span><span><svg><use href="#pin"/></svg><span data-i18n="stops">Pontos de parada</span></span></div></section>
-<section id="about-view" class="info-view view" hidden><span class="eyebrow" data-i18n="city">IJUÍ, RIO GRANDE DO SUL</span><h1 data-i18n="about">Sobre nós</h1><p data-i18n="aboutText">O NaviUrban é um projeto em desenvolvimento para facilitar o acesso às informações do transporte coletivo da cidade de Ijuí.</p><p data-i18n="aboutText2">Queremos reunir itinerários, pontos de parada e horários em um único lugar, de forma acessível para moradores e visitantes.</p><a class="inline-link" href="#login" data-i18n="backHome">Voltar ao início</a></section>
-<section id="how-view" class="info-view view" hidden><span class="eyebrow" data-i18n="guide">GUIA DE UTILIZAÇÃO</span><h1 data-i18n="how">Como utilizar</h1><p data-i18n="howText">Acompanhe as funcionalidades previstas para as próximas etapas do projeto.</p><ol class="steps"><li><strong data-i18n="step1">Encontre um ponto</strong><p data-i18n="step1Text">Consulte os pontos de ônibus disponíveis no mapa.</p></li><li><strong data-i18n="step2">Consulte os horários</strong><p data-i18n="step2Text">Veja as linhas e os horários previstos de passagem.</p></li><li><strong data-i18n="step3">Planeje seu trajeto</strong><p data-i18n="step3Text">Descubra como chegar ao ponto de embarque.</p></li></ol><a class="inline-link" href="#login" data-i18n="backHome">Voltar ao início</a></section>
+<section id="about-view" class="info-view view" hidden>
+  <span class="eyebrow" data-i18n="city">IJUÍ, RIO GRANDE DO SUL</span>
+  <h1 data-i18n="about">Sobre nós</h1>
+  <p data-i18n="aboutText">O NaviUrban é um projeto em desenvolvimento para facilitar o acesso às informações do transporte coletivo da cidade de Ijuí.</p>
+  <p data-i18n="aboutText2">Queremos reunir itinerários, pontos de parada e horários em um único lugar, de forma acessível para moradores e visitantes.</p>
+  <section class="info-section" aria-labelledby="prototype-title">
+    <h2 id="prototype-title" data-i18n="prototypeTitle">Protótipo acadêmico</h2>
+    <p data-i18n="prototypeText">O NaviUrban é um projeto demonstrativo. As posições aproximadas e os horários servem para apresentar o funcionamento do aplicativo, não como garantia de transporte em operação.</p>
+    <p data-i18n="historyWarning">Horários históricos de domingo — tabelas de 2016/2018 e sem data em outras páginas. Não são confirmação de operação atual.</p>
+  </section>
+  <section class="info-section" aria-labelledby="privacy-title">
+    <h2 id="privacy-title" data-i18n="privacyTitle">Localização e privacidade</h2>
+    <p data-i18n="gpsPrivacyText">O GPS usa a localização apenas quando você autoriza. O rastreamento da posição é interrompido ao sair do mapa ou quando a página fica oculta.</p>
+    <p data-i18n="routePrivacy">Ao calcular, origem e destino são enviados para OSRM/FOSSGIS e, se necessário, Valhalla/FOSSGIS. Os serviços podem registrar as solicitações. O NaviUrban não guarda sua posição.</p>
+    <p data-i18n="osmPrivacyText">A consulta de pontos do OpenStreetMap utiliza uma área fixa de Ijuí, e não a posição GPS do usuário. Os serviços de mapas e rotas podem receber dados de conexão.</p>
+    <p class="info-links"><a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener noreferrer" data-i18n="routeProvider">Sobre o serviço de rotas</a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" data-i18n="mapDataSource">Dados cartográficos — OpenStreetMap</a></p>
+  </section>
+  <a class="inline-link" href="#login" data-i18n="backHome">Voltar ao início</a>
+</section>
+<section id="how-view" class="info-view view" hidden>
+  <span class="eyebrow" data-i18n="guide">GUIA DE UTILIZAÇÃO</span>
+  <h1 data-i18n="how">Como utilizar</h1>
+  <p data-i18n="howText">Selecione uma parada ou pesquise por nome.</p>
+  <ol class="steps">
+    <li><strong data-i18n="step1">Encontre um ponto</strong><p data-i18n="step1Text">Consulte os pontos de ônibus disponíveis no mapa.</p></li>
+    <li><strong data-i18n="step2">Consulte os horários</strong><p data-i18n="step2Text">Veja as linhas e os horários previstos de passagem.</p></li>
+    <li><strong data-i18n="step3">Planeje seu trajeto</strong><p data-i18n="step3Text">Descubra como chegar ao ponto de embarque.</p><p data-i18n="gpsGuideText">Toque no ícone de localização para ativar o GPS. Quando estiver azul, toque novamente para interromper o rastreamento.</p></li>
+  </ol>
+  <section class="info-section" aria-labelledby="legend-title">
+    <h2 id="legend-title" data-i18n="legendTitle">Legenda do mapa</h2>
+    <ul class="guide-legend">
+      <li><span class="legend-pin" aria-hidden="true"><svg><use href="#bus"/></svg></span><div><strong data-i18n="stopLegend">Ponto de ônibus</strong><p data-i18n="legendStopText">Referência cadastrada ou registrada no mapa.</p></div></li>
+      <li><span class="legend-pin legend-approx" aria-hidden="true"><svg><use href="#bus"/></svg></span><div><strong data-i18n="approximateLegend">Referência aproximada</strong><p data-i18n="approximateWarning">O marcador indica uma região ou estabelecimento pesquisado, não a posição exata da parada. Confirme o local antes de viajar.</p></div></li>
+      <li><span class="legend-user" aria-hidden="true"></span><div><strong data-i18n="myLocation">Minha localização</strong><p data-i18n="legendLocationText">Posição atualizada pelo GPS do dispositivo.</p></div></li>
+    </ul>
+    <a class="source-link" href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer" data-i18n="reportMap">Reportar erro no mapa</a>
+  </section>
+  <section class="info-section" aria-labelledby="schedule-guide-title">
+    <h2 id="schedule-guide-title" data-i18n="scheduleGuideTitle">Sobre os horários e os pontos</h2>
+    <p data-i18n="historyWarning">Horários históricos de domingo — tabelas de 2016/2018 e sem data em outras páginas. Não são confirmação de operação atual.</p>
+    <p data-i18n="confirmStop">Confirme o ponto e os horários antes de viajar.</p>
+  </section>
+  <details class="guide-diagnostics">
+    <summary data-i18n="diagnosticsTitle">Dados do mapa e atualização</summary>
+    <div class="diagnostics-body">
+      <div class="data-state"><span id="data-indicator" class="data-indicator"><span></span><span id="data-label" data-i18n="dataLocal">Demonstração local</span></span><button type="button" class="icon-button" id="reload-data" data-i18n-aria="reloadData" aria-label="Atualizar dados"><svg><use href="#refresh"/></svg></button></div>
+          <div id="map-notice" class="map-notice" role="status"><svg><use href="#bus"/></svg><span id="notice-text" data-i18n="researchNotice">Dados cartográficos e referências locais; confirme a operação das paradas.</span></div>
+          <button type="button" id="osm-refresh" class="osm-refresh"><svg><use href="#refresh"/></svg><span data-i18n="osmRefresh">Consultar pontos do OpenStreetMap</span></button><p id="osm-message" class="osm-message" role="status"></p><p class="osm-message" data-i18n="coverageNotice">A lista OSM não garante a cobertura total de Ijuí.</p>
+    </div>
+  </details>
+  <a class="inline-link" href="#login" data-i18n="backHome">Voltar ao início</a>
+</section>
 <section id="dashboard-view" class="dashboard view" hidden>
   <div class="mobility-grid">
     <aside class="mobility-panel" id="mobility-panel" aria-label="Pontos e linhas" data-i18n-aria="panelLabel">
@@ -55,10 +105,7 @@
       <div class="panel-content" id="panel-content">
         <div class="panel-top">
           <p class="map-greeting"><span data-i18n="welcome">Bem-vindo(a),</span> <strong id="user-name"></strong></p>
-          <div class="data-state"><span id="data-indicator" class="data-indicator"><span></span><span id="data-label" data-i18n="dataLocal">Demonstração local</span></span><button type="button" class="icon-button" id="reload-data" data-i18n-aria="reloadData" aria-label="Atualizar dados"><svg><use href="#refresh"/></svg></button></div>
-          <div id="map-notice" class="map-notice" role="status"><svg><use href="#bus"/></svg><span id="notice-text" data-i18n="researchNotice">Dados cartográficos e referências locais; confirme a operação das paradas.</span></div>
-          <button type="button" id="osm-refresh" class="osm-refresh"><svg><use href="#refresh"/></svg><span data-i18n="osmRefresh">Consultar pontos do OpenStreetMap</span></button><p id="osm-message" class="osm-message" role="status"></p><p class="osm-message" data-i18n="coverageNotice">A lista OSM não garante a cobertura total de Ijuí.</p>
-        <p class="history-banner" data-i18n="historyWarning">Horários históricos de domingo do arquivo enviado. Confirme antes de viajar.</p><div class="search-box"><svg><use href="#search"/></svg><input type="search" id="stop-search" autocomplete="off" data-i18n-placeholder="searchStops" data-i18n-aria="searchStops" placeholder="Buscar ponto ou linha..." aria-label="Buscar ponto ou linha..."></div>
+          <div class="search-box"><svg><use href="#search"/></svg><input type="search" id="stop-search" autocomplete="off" data-i18n-placeholder="searchStops" data-i18n-aria="searchStops" placeholder="Buscar ponto ou linha..." aria-label="Buscar ponto ou linha..."></div>
         <div class="filter-row">
           <label for="line-filter" data-i18n="lineFilter">Linha</label><select id="line-filter"><option value="" data-i18n="allLines">Todas as linhas</option></select>
         </div>
@@ -74,7 +121,7 @@
       </div>
     </aside>
     <section class="map-section">
-      <div class="map-header"><div class="map-city-label"><svg><use href="#map"/></svg><div><strong data-i18n="mapTitle">Mapa de Ijuí</strong><span id="map-demo-tag" data-i18n="mapResearch">Paradas em verificação</span></div></div><button type="button" id="reset-map" class="map-text-button"><svg><use href="#refresh"/></svg><span data-i18n="resetMap">Centralizar</span></button></div>
+      <div class="map-header"><div class="map-city-label"><svg><use href="#map"/></svg><div><strong data-i18n="mapTitle">Mapa de Ijuí</strong></div></div><button type="button" id="reset-map" class="map-text-button"><svg><use href="#refresh"/></svg><span data-i18n="resetMap">Centralizar</span></button></div>
       <div class="map-wrap">
         <div id="city-map" aria-label="Mapa interativo de Ijuí" data-i18n-aria="mapAria"></div>
         <div id="map-unavailable" class="map-unavailable" hidden><svg><use href="#map"/></svg><strong data-i18n="mapUnavailable">Não foi possível carregar o mapa.</strong><p data-i18n="mapUnavailableHint">Você ainda pode consultar os pontos e horários na lista.</p><button type="button" class="secondary" id="retry-map" data-i18n="retryMap">Tentar carregar novamente</button></div>
@@ -88,7 +135,7 @@
         <div id="location-message" class="location-message" role="status" hidden></div>
         <div id="tile-message" class="tile-message" role="status" data-i18n="tilesError" hidden>Não foi possível carregar parte do mapa. Verifique sua conexão.</div>
       </div>
-      <div class="map-legend"><span class="legend-pin"><svg><use href="#bus"/></svg></span><span data-i18n="stopLegend">Ponto de ônibus</span><span class="legend-approx"></span><span data-i18n="approximateLegend">Referência aproximada</span><span class="legend-user"></span><span data-i18n="myLocation">Minha localização</span><a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer" data-i18n="reportMap">Reportar erro no mapa</a></div>
+
     </section>
   </div>
 </section>
