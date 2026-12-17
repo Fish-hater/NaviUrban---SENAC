@@ -101,3 +101,94 @@
  .map-legend{padding:9px 10px;font-size:10px}.map-legend>a{margin-left:0}
  .map-controls{right:10px;top:10px}.map-control{width:38px;height:38px}
 }
+
+/* V0.3: mapa de ponta a ponta, com painel flutuante e gaveta móvel. */
+body.map-active{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+body.map-active .header{flex-shrink:0;position:relative;z-index:2000}
+body.map-active main{display:flex;flex:1;min-height:0;overflow:hidden}
+body.map-active footer{display:none}
+.dashboard{width:100%;max-width:none;margin:0;padding:0;display:flex;flex:1;min-height:0;overflow:hidden}
+.mobility-grid{position:relative;display:block;flex:1;width:100%;height:100%;min-height:0}
+.map-section{position:absolute;inset:0;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;overflow:hidden}
+.map-wrap{flex:1;min-height:0;position:relative}
+#city-map{width:100%;height:100%;position:absolute;inset:0}
+.map-header{position:absolute;top:18px;right:18px;z-index:510;min-height:0;padding:10px;gap:11px;background:#fff;border:1px solid #d6e2ef;border-radius:12px;box-shadow:0 5px 16px #203f6222}
+.map-header .map-city-label{gap:8px}
+.map-city-label>div{display:flex;flex-direction:column;gap:2px}
+.map-city-label strong{font-size:14px;line-height:1.25}
+.map-city-label span{font-size:10px;font-weight:700;color:#865f20}
+.map-text-button{min-height:36px}
+.map-controls{top:88px;right:18px;gap:9px}
+.map-control{height:44px;width:44px}
+.map-legend{position:absolute;right:18px;bottom:26px;z-index:500;background:#fffffff5;border:1px solid #dae4ed;border-radius:10px;box-shadow:0 3px 10px #203f6218;padding:7px 10px;font-size:11px;max-width:calc(100% - 36px)}
+.map-legend>a{margin-left:0}
+.location-message,.tile-message{left:auto;right:75px;width:min(360px,calc(100% - 90px));bottom:76px}
+.tile-message{top:90px;bottom:auto}
+.mobility-panel{position:absolute;top:18px;left:18px;bottom:18px;z-index:600;width:350px;height:auto;max-height:none;display:flex;flex-direction:column;min-height:0;border-radius:16px;border:1px solid #d4e0ea;box-shadow:0 8px 34px #1c355b30;overflow:hidden}
+.mobility-panel.collapsed{bottom:auto}
+.panel-bar{display:flex;align-items:center;gap:10px;padding:16px 15px;flex:none;background:#fff;min-height:72px}
+.panel-bar-logo{width:40px;height:40px;display:grid;place-items:center;flex:none;background:var(--blue);color:#fff;border-radius:11px}
+.panel-bar-logo svg{width:23px;height:23px}
+.panel-title{flex:1;min-width:0}
+.panel-title h1{font-size:17px;letter-spacing:-.45px;line-height:1.2;margin:0;color:var(--deep)}
+.panel-title p{margin:3px 0 0;font-size:11px;line-height:1.4;color:var(--muted)}
+.panel-toggle{flex:none;background:#f2f6fb;color:var(--deep);border:1px solid #d8e4ef;border-radius:9px;width:38px;height:38px;display:grid;place-items:center}
+.panel-toggle:hover{background:#e2edf9}
+.panel-toggle svg{width:20px;height:20px;transition:transform .17s ease}
+.panel-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.panel-content{overflow:auto;min-height:0;flex:1;scrollbar-width:thin;overscroll-behavior:contain;border-top:1px solid #e1e9f2}
+.panel-top{padding:13px 15px 14px}
+.map-greeting{font-size:12px;color:var(--muted);line-height:1.4;margin:0 0 8px;overflow-wrap:anywhere}
+.map-greeting strong{color:var(--ink)}
+.data-state{gap:8px;margin-bottom:9px}
+.data-state .data-indicator{flex:1;min-width:0;font-size:11px;min-height:34px;white-space:normal}
+.data-state .icon-button{width:34px;height:34px}
+.map-notice{font-size:11px;margin:0 0 12px;padding:8px 10px;align-items:flex-start}
+.map-notice svg{width:16px;height:16px}
+.panel-body{overflow:visible;flex:none;padding:13px 15px 17px}
+.map-unavailable{padding-left:min(360px, 35vw)}
+.mobility-panel.collapsed+.map-section .map-unavailable{padding-left:32px}
+.leaflet-container .leaflet-control-attribution{font-size:10px;max-width:100%;line-height:1.4}
+@media (max-width:960px) and (min-width:761px){
+  .mobility-panel{width:310px}
+  .map-legend{max-width:calc(100% - 350px)}
+}
+@media(max-width:760px){
+  body.map-active .nav-shell{padding:8px 12px;gap:7px;min-height:58px}
+  body.map-active .nav-links{display:none}
+  body.map-active .language-inner{padding:10px 12px;gap:8px}
+  body.map-active .language-options{margin-top:8px;flex-wrap:wrap}
+  body.map-active .language-panel{max-height:44dvh;overflow:auto}
+  .mobility-grid{display:flex;flex-direction:column;width:100%;height:100%;gap:0}
+  .map-section{position:relative;order:0;flex:1;min-height:0;grid-row:auto;overflow:hidden}
+  .map-wrap{flex:1;min-height:0}
+  .map-header{top:11px;right:10px;left:10px;display:flex;justify-content:space-between;padding:8px 10px;border-radius:11px}
+  .map-city-label strong{font-size:13px}
+  .map-controls{top:74px;right:10px}
+  .map-control{width:40px;height:40px}
+  .map-legend{right:10px;bottom:24px;max-width:calc(100% - 20px);gap:5px;font-size:10px;padding:5px 7px}
+  .legend-user{margin-left:5px}
+  .map-legend>a{display:none}
+  .location-message,.tile-message{right:57px;width:calc(100% - 67px)}
+  .location-message{bottom:62px}
+  .tile-message{top:74px}
+  .map-unavailable{padding:60px 15px 35px}
+  .mobility-panel{order:1;position:relative;inset:auto;width:100%;height:min(48vh, 430px);height:min(48dvh, 430px);min-height:0;flex-shrink:0;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #1c355b25;border:0;border-top:1px solid #d8e4ef;margin-top:-8px}
+  .mobility-panel.collapsed{height:auto;bottom:auto}
+  .panel-bar{padding:10px 14px;min-height:68px}
+  .panel-title h1{font-size:16px}
+  .panel-toggle[aria-expanded=false] svg{transform:rotate(180deg)}
+  .panel-toggle[aria-expanded=true] svg{transform:none}
+  .panel-content{overscroll-behavior:contain}
+  .panel-top{padding:12px 14px}
+  .panel-body{padding:12px 14px}
+}
+@media(max-width:760px) and (max-height:510px){
+  .mobility-panel:not(.collapsed){height:42dvh}
+  .map-legend{display:none}
+}
+@media(prefers-reduced-motion:reduce){.panel-toggle svg{transition:none}}
+@media(max-width:760px){
+  body.map-active .nav-links{display:flex;gap:16px;padding:6px 0 1px}
+  body.map-active .nav-links a{font-size:12px}
+}

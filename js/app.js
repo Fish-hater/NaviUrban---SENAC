@@ -2,7 +2,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const dictionaries = window.TRANSLATIONS;
-  const config = window.APP_CONFIG;
+  const config = window.APP_CONFIG || {};
   const configured = Boolean(config.supabaseUrl && config.supabaseKey);
   const store = { get(key) { try { return localStorage.getItem(key); } catch { return null; } }, set(key, value) { try { localStorage.setItem(key, value); } catch {} }, remove(key) { try { localStorage.removeItem(key); } catch {} } };
   const languageKey = 'ijui-mobilidade.language';
@@ -73,16 +73,28 @@
     if ((user || demo) && ['login','cadastro'].includes(route)) { navigate('inicio'); return; }
     const view = route === 'sobre' ? 'about-view' : route === 'como-utilizar' ? 'how-view' : route === 'inicio' && (user || demo) ? 'dashboard-view' : 'auth-view';
     document.querySelectorAll('.view').forEach(el => el.hidden = el.id !== view);
+    document.body.classList.toggle('map-active', view === 'dashboard-view');
+    if(view === 'dashboard-view') panel(false);
     document.querySelectorAll('.nav-links a').forEach(el => { if (el.hash === '#' + route) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current'); });
     if (view === 'auth-view') setMode(route === 'cadastro' ? 'cadastro' : 'login');
     updateUser();
     if (view === 'dashboard-view') window.NaviUrbanMap.show(client, configured); else window.NaviUrbanMap.hide(ready && !user && !demo);
   }
   window.addEventListener('hashchange', renderRoute);
-  function setBusy(value) { busy = value; $('submit').disabled = busy || !ready; $('logout').disabled = busy; setTextKey('submit-label', busy || !ready ? 'loading' : mode === 'cadastro' ? 'createAccount' : 'enter'); }
+  function setBusy(value) { busy = value; $('submit').disabled = busy || !ready; $('logout').disabled = busy; form.setAttribute('aria-busy',String(busy||!ready)); setTextKey('submit-label', busy || !ready ? 'loading' : mode === 'cadastro' ? 'createAccount' : 'enter'); }
   function errorKey(error) {
-    const keys = { invalid_credentials:'invalidCredentials', email_not_confirmed:'emailNotConfirmed', weak_password:'passwordShort', over_request_rate_limit:'rateLimit', over_email_send_rate_limit:'rateLimit', email_address_invalid:'invalidEmail' };
-    return keys[error?.code] || (error?.status === 429 ? 'rateLimit' : 'authError');
+    const keys = {
+      invalid_credentials:'invalidCredentials', email_not_confirmed:'emailNotConfirmed',
+      weak_password:'passwordShort', over_request_rate_limit:'rateLimit',
+      over_email_send_rate_limit:'rateLimit', email_address_invalid:'invalidEmail',
+      signup_disabled:'signupDisabled', email_provider_disabled:'providerDisabled',
+      provider_disabled:'providerDisabled', user_already_exists:'accountExists',
+      email_exists:'accountExists', validation_failed:'invalidAuthData'
+    };
+    if(keys[error?.code]) return keys[error.code];
+    if(error?.status===429)return 'rateLimit';
+    if(error?.name==='AuthRetryableFetchError'||error?.status===0||error?.status>=500)return 'serviceError';
+    return 'authError';
   }
   fields.forEach(el => { el.addEventListener('input', () => el.setCustomValidity('')); el.addEventListener('invalid', () => { if (el.validity.valueMissing) el.setCustomValidity(t('requiredField')); else if (el.validity.typeMismatch) el.setCustomValidity(t('invalidEmail')); else if (el.validity.tooShort) el.setCustomValidity(t('passwordShort')); }); });
   form.addEventListener('submit', async event => {
@@ -96,14 +108,16 @@
     if (register && password !== $('confirm').value) { showMessage('passwordMismatch', true); return; }
     showMessage(null); setBusy(true);
     try {
-      const redirect = new URL(location.href); redirect.hash = ''; redirect.search = '';
       const { data, error } = register
-        ? await client.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: redirect.href } })
+        ? await client.auth.signUp({ email, password, options: { data: { full_name: name } } })
         : await client.auth.signInWithPassword({ email, password });
       if (error) { showMessage(errorKey(error), true); return; }
       form.reset(); passwordVisibility(false);
       if (data.session) { user = data.session.user; navigate('inicio'); }
-      else if (register) { navigate('login'); renderRoute(); showMessage('checkEmail'); }
+      else if (register) {
+        // Confirm email is managed server-side. Never simulate a session.
+        navigate('login'); renderRoute(); showMessage('confirmationStillEnabled',true);
+      } else { showMessage('authError',true); }
     } catch { showMessage('serviceError', true); }
     finally { setBusy(false); }
   });
@@ -120,8 +134,22 @@
     if (!configured) return;
     // Carrega a biblioteca somente quando o Supabase foi configurado.
     try {
-      await new Promise((resolve,reject) => { const script = document.createElement('script'); script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'; script.onload = resolve; script.onerror = reject; document.head.append(script); });
-      if (!window.supabase?.createClient) throw new Error('SDK unavailable');
+      // The dashboard URL is not the project API URL.
+      const apiURL = new URL(config.supabaseUrl);
+      if(apiURL.protocol!=='https:' || apiURL.hostname==='supabase.com' || apiURL.pathname!=='/' || !String(config.supabaseKey).startsWith('sb_publishable_') && !String(config.supabaseKey).startsWith('eyJ')) {
+        showMessage('invalidConfig',true); return;
+      }
+      const loadSdk = url => new Promise((resolve,reject) => {
+        const script = document.createElement('script'); script.src=url;
+        const timer=setTimeout(()=>{script.remove();reject(new Error('SDK timeout'));},10000);
+        script.onload=()=>{clearTimeout(timer);window.supabase?.createClient?resolve():reject(new Error('SDK unavailable'));};
+        script.onerror=()=>{clearTimeout(timer);script.remove();reject(new Error('SDK unavailable'));};
+        document.head.append(script);
+      });
+      if (!window.supabase?.createClient) {
+        try { await loadSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'); }
+        catch { await loadSdk('https://unpkg.com/@supabase/supabase-js@2'); }
+      }
       const confirmationError = new URLSearchParams(location.hash.slice(1)).has('error') || new URLSearchParams(location.search).has('error');
       client = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
       const { data, error } = await client.auth.getSession(); if (error) throw error;

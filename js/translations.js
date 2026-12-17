@@ -62,7 +62,7 @@ window.TRANSLATIONS = {
     "loading": "Aguarde…",
     "checkEmail": "Confira seu e-mail para confirmar o cadastro e depois faça login.",
     "invalidCredentials": "E-mail ou senha incorretos.",
-    "emailNotConfirmed": "Confirme seu e-mail antes de entrar.",
+    "emailNotConfirmed": "A conta ainda não está confirmada no Supabase. Solicite ao administrador do projeto que confira as configurações de autenticação.",
     "authError": "Não foi possível concluir a operação. Tente novamente mais tarde.",
     "serviceError": "Não foi possível conectar ao serviço de autenticação. Verifique a configuração e a conexão.",
     "rateLimit": "Muitas tentativas. Tente novamente mais tarde.",
@@ -115,7 +115,17 @@ window.TRANSLATIONS = {
     "zoomOut": "Afastar",
     "tilesError": "Não foi possível carregar parte do mapa. Verifique sua conexão.",
     "stopLegend": "Ponto de ônibus",
-    "reportMap": "Reportar erro no mapa"
+    "reportMap": "Reportar erro no mapa",
+    "panelSubtitle": "Pontos e horários em Ijuí",
+    "collapsePanel": "Recolher painel",
+    "expandPanel": "Abrir painel de pontos e horários",
+    "mapExamples": "Dados de exemplo",
+    "signupDisabled": "O cadastro está desativado no Supabase. Ative a opção de permitir novos usuários na configuração de autenticação.",
+    "providerDisabled": "O login por e-mail está desativado no Supabase. Ative o provedor Email.",
+    "accountExists": "Já existe uma conta com este e-mail. Faça login.",
+    "invalidAuthData": "Não foi possível aceitar esses dados. Verifique o e-mail e a senha.",
+    "confirmationStillEnabled": "O cadastro não retornou uma sessão. Se a confirmação de e-mail estiver ativada, desative Confirm email no Supabase. Depois, teste novamente.",
+    "invalidConfig": "A configuração do Supabase está incorreta. Use a URL da API do projeto e a chave pública."
   },
   "es": {
     "brandTag": "TRANSPORTE URBANO",
@@ -180,7 +190,7 @@ window.TRANSLATIONS = {
     "loading": "Espera…",
     "checkEmail": "Revisa tu correo para confirmar el registro y luego inicia sesión.",
     "invalidCredentials": "Correo o contraseña incorrectos.",
-    "emailNotConfirmed": "Confirma tu correo antes de iniciar sesión.",
+    "emailNotConfirmed": "La cuenta aún no está confirmada en Supabase. Pide al administrador que revise la configuración de autenticación.",
     "authError": "No se pudo completar la operación. Inténtalo más tarde.",
     "serviceError": "No se pudo conectar al servicio de autenticación. Comprueba la configuración y la conexión.",
     "rateLimit": "Demasiados intentos. Inténtalo más tarde.",
@@ -233,7 +243,17 @@ window.TRANSLATIONS = {
     "zoomOut": "Alejar",
     "tilesError": "No se pudo cargar una parte del mapa. Comprueba tu conexión.",
     "stopLegend": "Parada de autobús",
-    "reportMap": "Informar de un error en el mapa"
+    "reportMap": "Informar de un error en el mapa",
+    "panelSubtitle": "Paradas y horarios en Ijuí",
+    "collapsePanel": "Cerrar panel",
+    "expandPanel": "Abrir panel de paradas y horarios",
+    "mapExamples": "Datos de ejemplo",
+    "signupDisabled": "El registro está desactivado en Supabase. Habilita el registro de nuevos usuarios en la configuración de autenticación.",
+    "providerDisabled": "El acceso por correo está desactivado en Supabase. Habilita el proveedor Email.",
+    "accountExists": "Ya existe una cuenta con este correo. Inicia sesión.",
+    "invalidAuthData": "No se pudieron aceptar los datos. Comprueba el correo y la contraseña.",
+    "confirmationStillEnabled": "El registro no devolvió una sesión. Si la confirmación está activada, desactiva Confirm email en Supabase. Luego vuelve a probar.",
+    "invalidConfig": "La configuración de Supabase es incorrecta. Usa la URL de la API del proyecto y la clave pública."
   },
   "en": {
     "brandTag": "PUBLIC TRANSPORT",
@@ -298,7 +318,7 @@ window.TRANSLATIONS = {
     "loading": "Please wait…",
     "checkEmail": "Check your email to confirm registration, then log in.",
     "invalidCredentials": "Incorrect email or password.",
-    "emailNotConfirmed": "Confirm your email before logging in.",
+    "emailNotConfirmed": "The account is not yet confirmed in Supabase. Ask the project administrator to check authentication settings.",
     "authError": "Unable to complete the operation. Try again later.",
     "serviceError": "Could not connect to the authentication service. Check configuration and connection.",
     "rateLimit": "Too many attempts. Try again later.",
@@ -351,6 +371,16 @@ window.TRANSLATIONS = {
     "zoomOut": "Zoom out",
     "tilesError": "Part of the map could not load. Check your connection.",
     "stopLegend": "Bus stop",
-    "reportMap": "Report a map issue"
+    "reportMap": "Report a map issue",
+    "panelSubtitle": "Stops and schedules in Ijuí",
+    "collapsePanel": "Collapse panel",
+    "expandPanel": "Expand stops and schedules panel",
+    "mapExamples": "Example data",
+    "signupDisabled": "Signup is disabled in Supabase. Enable new user signups in Authentication settings.",
+    "providerDisabled": "Email login is disabled in Supabase. Enable the Email provider.",
+    "accountExists": "An account with this email already exists. Log in.",
+    "invalidAuthData": "These details could not be accepted. Check your email and password.",
+    "confirmationStillEnabled": "Signup did not return a session. If email confirmation is enabled, disable Confirm email in Supabase and then test again.",
+    "invalidConfig": "Supabase configuration is incorrect. Use the project API URL and public key."
   }
 };

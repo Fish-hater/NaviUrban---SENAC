@@ -16,6 +16,23 @@
   let leafletLoad = null, selected = null, source = 'local', currentClient = null, configured = false;
   let loaded = false, loading = false, loadVersion = 0, active = false, tileErrors = 0;
   const search = $('stop-search'), filter = $('line-filter'), day = $('day-filter');
+  const panelToggle = $('panel-toggle'), panelContent = $('panel-content'), panel = $('mobility-panel');
+  const mobileQuery = window.matchMedia('(max-width: 760px)');
+  let panelOpen = !mobileQuery.matches;
+  function setPanel(open) {
+    panelOpen=Boolean(open);
+    panel.classList.toggle('collapsed',!panelOpen);
+    panelContent.hidden=!panelOpen;
+    panelToggle.setAttribute('aria-expanded',String(panelOpen));
+    const key=panelOpen?'collapsePanel':'expandPanel';
+    panelToggle.dataset.i18nAria=key;
+    panelToggle.setAttribute('aria-label',t(key));
+    panelToggle.title=t(key);
+    if(map && active)requestAnimationFrame(()=>map?.invalidateSize({pan:false}));
+  }
+  panelToggle.addEventListener('click',()=>setPanel(!panelOpen));
+  mobileQuery.addEventListener('change',event=>setPanel(!event.matches));
+  setPanel(panelOpen);
   const safeColor = value => /^#[0-9a-f]{6}$/i.test(value || '') ? value : '#124ea0';
   const findLines = stop => data.links.filter(link => link.stop_id === stop.id).map(link => data.lines.find(line => line.id === link.line_id)).filter(Boolean);
   const isSample = stop => !!stop.is_demo || findLines(stop).some(line => line.is_demo);
@@ -37,6 +54,7 @@
     key=source === 'fallback' ? 'fallbackNotice' : sampleCount === 0 && source === 'remote' ? 'dataNotice' : sampleCount > 0 && sampleCount < data.stops.length ? 'mixedNotice' : 'sampleNotice';
     $('notice-text').dataset.i18n=key; $('notice-text').textContent=t(key);
     $('map-notice').classList.toggle('connected', key==='dataNotice');
+    $('map-demo-tag').hidden=sampleCount===0 && source==='remote';
   }
   function renderFilters() {
     const old=filter.value;
@@ -54,11 +72,11 @@
     $('location-message').textContent=key?t(key):'';
   }
   function selectStop(id, fromMap=false) {
+    setPanel(true);
     selected=id; render();
     const stop=stopById(id);
     if (map && stop && isInBounds(stop.latitude,stop.longitude)) { map.panTo([stop.latitude,stop.longitude],{animate:true}); }
-    if (fromMap && window.matchMedia('(max-width: 760px)').matches) $('stop-detail').scrollIntoView({behavior:'smooth',block:'start'});
-    else if (fromMap) $('panel-body').scrollTop=0;
+    if (fromMap) requestAnimationFrame(()=>$('stop-detail').scrollIntoView({behavior:'smooth',block:'nearest'}));
   }
   function closeDetail() {
     selected=null; render();
@@ -185,7 +203,15 @@
   search.addEventListener('input',render);
   filter.addEventListener('change',render);
   day.addEventListener('change',renderDetail);
-  function centerMap(){ if(map) map.fitBounds(cityView,{padding:[20,20],maxZoom:initialZoom,animate:false}); }
+  function centerMap(){
+    if(!map)return;
+    const left=mobileQuery.matches?20:Math.min(panel.offsetWidth+36,Math.max(20,$('city-map').clientWidth-280));
+    map.fitBounds(cityView,{paddingTopLeft:[left,28],paddingBottomRight:[28,44],maxZoom:initialZoom,animate:false});
+  }
+  if(window.ResizeObserver){
+    const observer=new ResizeObserver(()=>{if(map&&active&&$('city-map').clientHeight>0)map.invalidateSize({pan:false});});
+    observer.observe($('city-map'));
+  }
   $('reset-map').addEventListener('click',centerMap);
   $('zoom-in').addEventListener('click',()=>map?.zoomIn());
   $('zoom-out').addEventListener('click',()=>map?.zoomOut());
@@ -208,7 +234,7 @@
   });
   window.NaviUrbanMap={
     show(client,isConfigured){
-      active=true;const switched=currentClient!==client||configured!==isConfigured;
+      const wasActive=active;active=true;if(!wasActive&&!loaded)setPanel(!mobileQuery.matches);const switched=currentClient!==client||configured!==isConfigured;
       currentClient=client;configured=isConfigured;
       if(switched){loadVersion++;loading=false;loaded=false;}
       if(!loaded&&!loading){renderFilters();render();loadData();}
@@ -218,6 +244,6 @@
       active=false;
       if(reset){geoToken++;if(locationMarker&&map)map.removeLayer(locationMarker);if(locationAccuracy&&map)map.removeLayer(locationAccuracy);locationMarker=null;locationAccuracy=null;showLocationMessage(null);selected=null;search.value='';filter.value='';day.value=todayType();loadVersion++;loading=false;loaded=false;currentClient=null;data=window.NAVI_DEMO;source='local';renderFilters();render();}
     },
-    translate(){renderFilters();render();}
+    translate(){renderFilters();render();setPanel(panelOpen);}
   };
 })();
