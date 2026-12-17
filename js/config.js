@@ -6,6 +6,9 @@ window.APP_CONFIG = {
   // Serviços públicos para protótipo acadêmico; sem chave Google.
   routingUrl: 'https://routing.openstreetmap.de/routed-foot/route/v1/driving',
   overpassUrl: 'https://overpass-api.de/api/interpreter',
+  overpassFallback: 'https://overpass.private.coffee/api/interpreter',
+  valhallaUrl: 'https://valhalla1.openstreetmap.de/route',
+  routingClientId: 'fish-hater.github.io/NaviUrban---SENAC',
   mapTiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   mapAttribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 };

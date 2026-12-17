@@ -427,3 +427,49 @@ Object.assign(window.TRANSLATIONS.en, {
  stopTracking:'Stop real-time location',locationLive:'Live location · tap the blue icon to stop.',locationStopped:'Real-time location stopped.',locationDenied:'Permission denied. Choose a starting point on the map.',locationUnavailable:'Location unavailable. Use HTTPS and allow access, or choose a starting point.',locationWaiting:'Waiting for a location fix. Check GPS and permissions.',
  howText:'Select a stop or search by name. View timetables when available; mapped references need confirmation.',step3Text:'Enable location or choose a start on the map. Calculate the walking route within NaviUrban.',mapText:'Interactive map of Ijuí with stops, walking routes and real-time location.'
 });
+
+// v0.5
+Object.assign(window.TRANSLATIONS['pt-BR'],{
+ coverageNotice:'A cobertura OSM pode ser incompleta; pontos oficiais importados aparecem mesmo sem a consulta.',
+ chooseDestination:'Escolher destino no mapa',chooseDestinationHint:'Toque na rua ou local de destino.',
+ destinationChosen:'Destino definido. Calcule o trajeto a pé.',destinationNeedsOrigin:'Destino definido. Escolha sua origem ou use o GPS.',
+ locationStale:'Última posição conhecida (sinal temporariamente indisponível).',routeError:'Não foi possível calcular a rota a pé nos dois serviços. Tente outra origem próxima à rua.',
+ routePrivacy:'Ao calcular, origem e destino são enviados para OSRM/FOSSGIS e, se necessário, Valhalla/FOSSGIS. Os serviços podem registrar as solicitações. O NaviUrban não guarda sua posição.',
+ routeConsent:'A rota a pé envia origem e destino ao serviço público OSRM/FOSSGIS e, se indisponível, Valhalla/FOSSGIS. Eles podem registrar as solicitações. Continuar?',
+ importedStop:'Ponto importado — conferir fonte'
+});
+Object.assign(window.TRANSLATIONS.es,{
+ coverageNotice:'La cobertura OSM puede ser incompleta; los puntos importados aparecen sin consulta.',chooseDestination:'Elegir destino en el mapa',chooseDestinationHint:'Toca la calle o lugar de destino.',destinationChosen:'Destino definido. Calcula la ruta a pie.',destinationNeedsOrigin:'Destino definido. Elige un origen o usa GPS.',locationStale:'Última posición conocida (señal temporalmente no disponible).',
+ routeError:'No se pudo calcular una ruta a pie en los dos servicios. Prueba otro origen cercano a una calle.',
+ routePrivacy:'El origen y destino se envían a OSRM/FOSSGIS y, si es necesario, Valhalla/FOSSGIS. Pueden registrar las solicitudes. NaviUrban no guarda tu posición.',
+ routeConsent:'Se enviará origen y destino a OSRM/FOSSGIS y, si no está disponible, Valhalla/FOSSGIS. Pueden registrar las solicitudes. ¿Continuar?',importedStop:'Parada importada — comprobar fuente'
+});
+Object.assign(window.TRANSLATIONS.en,{
+ coverageNotice:'OSM coverage may be incomplete; imported stops are shown even without lookup.',chooseDestination:'Choose destination on map',chooseDestinationHint:'Tap a street or destination.',destinationChosen:'Destination set. Calculate walking route.',destinationNeedsOrigin:'Destination set. Choose a start or use GPS.',locationStale:'Last known position (signal temporarily unavailable).',
+ routeError:'Both walking-route services failed. Try another start near a street.',
+ routePrivacy:'Start and destination are sent to OSRM/FOSSGIS and, if needed, Valhalla/FOSSGIS. They may log requests. NaviUrban does not store your location.',
+ routeConsent:'Walking directions send start and destination to OSRM/FOSSGIS and, if unavailable, Valhalla/FOSSGIS. They may log requests. Continue?',importedStop:'Imported stop — check source'
+});
+
+// v0.6: interface traduzida; nomes de locais e observações do PDF permanecem no original.
+Object.assign(window.TRANSLATIONS['pt-BR'],{
+  historicalShort:'histórico',historyWarning:'Horários históricos de domingo — tabelas de 2016/2018 e sem data em outras páginas. Não são confirmação de operação atual.',
+  approximateStop:'Referência aproximada',unlocatedStop:'Sem coordenada confirmada',approximateLegend:'Referência aproximada',allReferences:'Pontos e referências',
+  approximateWarning:'O marcador indica uma região ou estabelecimento pesquisado, não a posição exata da parada. Confirme o local antes de viajar.',
+  walkApproximate:'Como chegar à referência aproximada',noCoordinate:'Local exato pendente de confirmação; trajeto indisponível.',
+  onlySunday:'Este arquivo só contém horários de domingo.',noHistoricalTime:'Referência de itinerário sem horário próprio no arquivo.',lineNotes:'Observações do itinerário e variantes',coordinateSource:'Fonte da coordenada'
+});
+Object.assign(window.TRANSLATIONS.es,{
+  historicalShort:'histórico',historyWarning:'Horarios históricos de domingo — tablas de 2016/2018 y otras sin fecha. No confirman el servicio actual.',
+  approximateStop:'Referencia aproximada',unlocatedStop:'Sin coordenadas confirmadas',approximateLegend:'Referencia aproximada',allReferences:'Paradas y referencias',
+  approximateWarning:'El marcador señala una zona o lugar investigado, no la posición exacta de la parada. Confirma el lugar antes de viajar.',
+  walkApproximate:'Cómo llegar a la referencia aproximada',noCoordinate:'Lugar exacto pendiente de confirmación; ruta no disponible.',
+  onlySunday:'El archivo solo contiene horarios de domingo.',noHistoricalTime:'Referencia de itinerario sin horario propio en el archivo.',lineNotes:'Notas del itinerario y variantes',coordinateSource:'Fuente de coordenadas'
+});
+Object.assign(window.TRANSLATIONS.en,{
+  historicalShort:'historical',historyWarning:'Historical Sunday times — tables dated 2016/2018 and other undated pages. Current service is not confirmed.',
+  approximateStop:'Approximate reference',unlocatedStop:'Location unconfirmed',approximateLegend:'Approximate reference',allReferences:'Stops and references',
+  approximateWarning:'This marker represents a researched area or landmark, not the exact bus stop. Confirm the location before travelling.',
+  walkApproximate:'Walk to approximate reference',noCoordinate:'Exact location pending confirmation; directions unavailable.',
+  onlySunday:'This file only contains Sunday times.',noHistoricalTime:'Route reference without a listed time in the file.',lineNotes:'Route notes and variants',coordinateSource:'Coordinate source'
+});
