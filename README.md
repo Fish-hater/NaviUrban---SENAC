@@ -1,61 +1,133 @@
-# Ijuí Mobilidade
+# NaviUrban — SENAC | versão 0.2
 
-Primeira etapa de um site de transporte coletivo de Ijuí. Interface responsiva, traduções locais (português brasileiro, espanhol e inglês), navegação, login, cadastro e tela inicial reservada para o futuro mapa. Nome e logotipo provisórios. Nenhum itinerário, horário ou ponto real foi cadastrado.
+Projeto acadêmico de mobilidade de Ijuí. HTML, CSS e JavaScript sem build. Esta versão mantém login, cadastro e três idiomas da versão anterior, renomeia a marca para NaviUrban e implementa a interface de mapa.
 
-## Rodar localmente
+## Teste local e publicação
 
-Extraia o ZIP e abra `index.html` no navegador. Para testar como um site, abra um terminal nesta pasta e execute:
+Se já possui o repositório, **faça um backup/commit das alterações locais antes de substituir arquivos**. Copie o CONTEÚDO desta pasta por cima dos arquivos do repositório, mantendo as subpastas. Se o seu `js/config.js` já tiver sido configurado, preserve os valores de URL e chave pública; não copie pastas .git de outros lugares. Não envie o ZIP ao GitHub.
 
-```sh
+Teste pela URL já publicada ou usando um terminal na pasta do projeto:
+
+```bash
 python -m http.server 8000
 ```
 
-Acesse http://localhost:8000. Não é necessário npm, framework ou processo de build.
+Acesse http://localhost:8000. Sem configuração do Supabase, clique em **Explorar demonstração** para acessar o mapa com dados locais (não digite senhas reais). É necessário acesso à internet para a biblioteca Leaflet e os mapas; quando não carregarem, a lista permanece utilizável.
 
-## Demonstração e autenticação
+Envie os arquivos com Git:
 
-Sem configuração, clique em **Explorar demonstração**. O login/cadastro real fica indisponível; não digite senhas reais nesse modo. A demonstração não cria contas, não envia dados e não guarda senhas. A sessão de demonstração termina ao recarregar. A preferência de idioma é armazenada no localStorage.
+```bash
+git status
+git add .
+git commit -m "Implementa mapa e integra banco de transporte"
+git push
+```
 
-Para habilitar contas reais:
+GitHub Pages: https://fish-hater.github.io/NaviUrban---SENAC/
 
-1. Crie um projeto em https://supabase.com/ (há plano gratuito, sujeito a limites e condições vigentes).
-2. No painel do projeto, obtenha a URL e a chave **publishable** (ou a chave legada `anon`). Edite `js/config.js`:
+## 1. Criar o projeto Supabase
+
+1. Entre em https://supabase.com/dashboard.
+2. Clique em New project, selecione/crie uma organização, nomeie o projeto `NaviUrban`, crie uma senha forte de banco (guarde-a em local privado), escolha região próxima ao Brasil se disponível e um plano gratuito apropriado ao protótipo. Aguarde a criação.
+3. Acesse **SQL Editor → New query**.
+4. Abra o arquivo `supabase/setup.sql`, copie todo o conteúdo, cole no editor e clique em **Run**. Faça isso em um projeto novo; o script instala quatro tabelas com exemplos e políticas de leitura. Não precisa criar tabelas à mão. Se tiver tabelas com esses mesmos nomes previamente, confira a estrutura antes de executar.
+5. Acesse **Table Editor** e confira: bus_stops (8 pontos), bus_lines (3 linhas), line_stops (11 vínculos), stop_times (55 horários). Esses exemplos são fictícios.
+6. As políticas Row Level Security (RLS) e os grants permitem que visitantes e usuários autenticados consultem as quatro tabelas, mas não alterem ou excluam registros. Edite os dados no painel com uma conta de administrador autorizada.
+
+## 2. Autenticação
+
+O Supabase Auth já mantém os usuários em auth.users, com armazenamento seguro de senhas. Não crie uma tabela de senhas. O cadastro do NaviUrban utiliza e-mail, senha e nome nos metadados.
+
+1. Abra **Authentication → Sign In / Providers** (ou seção Providers) e habilite o provedor Email.
+2. Mantenha a confirmação de e-mail ativada. Ajuste a política de senha para pelo menos 8 caracteres.
+3. Em **Authentication → URL Configuration**, preencha Site URL:
+
+```text
+https://fish-hater.github.io/NaviUrban---SENAC/
+```
+
+Adicione em Redirect URLs:
+
+```text
+https://fish-hater.github.io/NaviUrban---SENAC/
+http://localhost:8000/
+```
+
+Se testar em uma URL diferente, acrescente a URL exata. Use HTTPS na publicação. O e-mail de confirmação usa a URL da página sem parâmetros e sem hash.
+
+Em projetos reais, configure SMTP próprio para confirmar contas de usuários externos e recuperação de senha; o serviço padrão de e-mail possui restrições/rate limits e pode não enviar mensagens para destinatários arbitrários. Para um teste inicial use um endereço autorizado na organização. A recuperação de senha ainda não está implementada na interface.
+
+## 3. Conectar o frontend
+
+No dashboard do projeto, abra **Connect** e/ou **Settings → API Keys**. Copie a Project URL e a chave **publishable** (ou a chave pública legada anon).
+
+Edite em `js/config.js` SOMENTE:
 
 ```js
 window.APP_CONFIG = {
   supabaseUrl: 'https://SEU-PROJETO.supabase.co',
-  supabaseKey: 'sb_publishable_...'
+  supabaseKey: 'sb_publishable_...',
+  mapTiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  mapAttribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 };
 ```
 
-3. Em Authentication, habilite o provedor Email, mantenha a confirmação de e-mail e configure a política de senha (mínimo 8 caracteres ou superior). Configure Site URL com a URL pública completa do site e adicione as URLs de redirecionamento autorizadas, incluindo `http://localhost:8000/` durante o desenvolvimento e a URL publicada (incluindo o nome do repositório quando aplicável). O cadastro usa e-mail como identificador e guarda o nome nos metadados do usuário.
-4. Reabra a página; o botão de demonstração desaparece. O SDK Supabase JS v2 é carregado do CDN somente neste modo. Faça um cadastro, confirme o e-mail e entre. A sessão é gerenciada pelo SDK. Para uso público, avalie SMTP próprio para confirmação de e-mail, recuperação de senha, política de privacidade, limitação de tentativas e demais requisitos de produção. A recuperação de senha ainda não faz parte deste protótipo.
+**Nunca** use a chave secret, service_role ou a senha do Postgres no site/repositório público. A publishable é destinada ao frontend; a segurança de leitura e escrita vem das políticas RLS e grants.
 
-Nunca coloque chaves secretas/service_role no HTML ou JS público. A interface não é uma barreira de segurança: qualquer tabela privada futura precisa de políticas RLS no Supabase e autorização no backend. A integração real depende de um projeto Supabase e não foi testada com credenciais reais.
+Depois de salvar e publicar, o modo demonstração sem conta desaparece. Crie uma conta pela página, confirme o e-mail e entre. Após o login, procure o indicador "Banco conectado". O mapa carrega os pontos e os horários diretamente das quatro tabelas; o botão de recarregar consulta novamente. Se a consulta falhar, o site mostra explicitamente exemplos locais e aviso de conexão.
 
-Documentação: https://supabase.com/docs/guides/auth/passwords e https://supabase.com/docs/reference/javascript/initializing
+Para confirmar o cadastro, veja Authentication → Users. Para confirmar a leitura, modifique apenas o nome de um ponto de exemplo no Table Editor e clique no botão de atualizar no site: a mudança deve aparecer no mapa/lista.
 
-## Hospedar no GitHub Pages
+## 4. Como os dados se relacionam
 
-1. Crie um repositório público no GitHub (ou utilize outro host estático).
-2. Envie o conteúdo da pasta `ijui-mobilidade` à raiz do repositório, preservando `css/` e `js/`.
-3. Em Settings > Pages, selecione Deploy from a branch, branch main, pasta `/ (root)` e salve.
-4. Abra a URL que o GitHub Pages informar. Não é preciso servidor Node/PHP. O site estático é público; a autenticação real, se configurada, é externa.
-5. Atualize a Site URL e os redirecionamentos do Supabase conforme explicado acima.
+- `bus_stops`: id único, nome, latitude, longitude e indicador is_demo.
+- `bus_lines`: id único, código exibido, nome, cor hexadecimal e is_demo.
+- `line_stops`: vínculo entre uma linha e um ponto, com posição inteira no itinerário. Uma linha pode ter vários pontos; um ponto pode servir várias linhas.
+- `stop_times`: horários por vínculo linha/ponto e tipo de dia (daily, weekday, saturday ou sunday). Horários são locais de Ijuí, não em UTC. A interface mostra horários programados, sem estimativa ao vivo.
 
-Documentação: https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
+Para adicionar um ponto real: obtenha a coordenada verificada, crie uma linha e um ponto (is_demo = false), vincule em line_stops com position, e insira os horários oficiais. Em linhas já existentes, mantenha IDs únicos e posições únicas por linha. Para linhas circulares que passam pelo mesmo ponto mais de uma vez, futuramente adapte o esquema para registrar cada passagem. Os limites atuais exibem apenas a área urbana aproximada (lat -28.428 a -28.350, lon -53.965 a -53.867).
 
-## Organização
+Depois que todos os pontos reais estiverem cadastrados, você pode remover SOMENTE os registros fictícios por suas IDs demonstrativas. O SQL abaixo elimina as linhas/pontos is_demo e seus vínculos/horários por cascata. Use apenas quando tiver certeza de que os registros marcados como demo podem ser excluídos.
 
-- `index.html`: marcação semântica das telas, navegação por hash, ícones SVG e elementos traduzíveis.
-- `css/style.css`: cores, layout e responsividade.
-- `js/translations.js`: dicionários locais. Adicione a mesma chave nos três idiomas.
-- `js/app.js`: alternância de telas/idiomas, validação, demonstração e autenticação.
-- `js/config.js`: configuração pública da integração.
-- `favicon.svg`: ícone provisório.
+```sql
+begin;
+delete from public.bus_lines where is_demo = true;
+delete from public.bus_stops where is_demo = true;
+commit;
+```
 
-Para traduzir um texto novo, adicione `data-i18n="minhaChave"` ao elemento e a chave em cada dicionário. Para campos, use `data-i18n-placeholder`; para descrições acessíveis, `data-i18n-aria`. Não coloque textos novos diretamente no código sem a chave correspondente.
+Evite executar setup.sql novamente após remover os exemplos, porque ele recoloca os registros de demonstração.
 
-## Próxima etapa
+## 5. Mapa e interface
 
-Substitua o conteúdo de `.map-placeholder` pelo mapa real (por exemplo, Leaflet com um provedor de mapas adequado), obtenha dados oficiais de pontos e itinerários e decida como calcular trajetos e horários. Os horários previstos e a posição de um ônibus em tempo real são funcionalidades diferentes e exigem fontes de dados diferentes. O protótipo não inventa dados de transporte.
+Leaflet 1.9.4 e OpenStreetMap exibem a área urbana de Ijuí. As coordenadas centrais seguem a referência do município (28º23'16" S, 53º54'53" O). Restrição aproximada de pan/zoom, não recorte geográfico oficial: ruas fora da área podem aparecer nas bordas dependendo do tamanho da tela. Os pontos de demonstração não representam paradas verificadas. Sem trajetos reais ou GPS dos ônibus.
+
+- Clique em qualquer marcador ou resultado para consultar detalhes, linhas e horários; selecione o dia e filtre por linha.
+- O botão de localização solicita autorização no navegador e mostra a posição apenas se estiver na área do mapa. Não envia a posição ao Supabase nem guarda em banco.
+- O link de trajeto abre o Google Maps para caminhar até as coordenadas do ponto; o cálculo acontece nesse serviço externo, não no NaviUrban. Locais de teste são identificados.
+- O seletor de idioma continua local, sem Google Translate. Nomes de pontos/linhas armazenados no banco permanecem no idioma cadastrado.
+- Em celular, o mapa fica acima dos filtros/lista; em desktop, ao lado deles.
+- Os mapas do OpenStreetMap têm política de uso e disponibilidade sem garantia. Para uma implantação com muitos usuários, escolha um provedor compatível com seu tráfego. Não faça download em massa dos tiles e mantenha a atribuição visível.
+
+## 6. Arquivos
+
+- `index.html`: telas, layout e navegação.
+- `css/style.css`: CSS responsivo.
+- `js/config.js`: chaves públicas e provedor de mapas.
+- `js/app.js`: autenticação, navegação e idiomas.
+- `js/mobility.js`: mapa, pesquisa, filtros, detalhes e consulta ao Supabase.
+- `js/demo-data.js`: exemplos locais sem banco.
+- `js/translations.js`: dicionários locais (PT-BR, ES e EN).
+- `supabase/setup.sql`: esquema, RLS e exemplos para o banco.
+
+## Referências e limites
+
+- https://supabase.com/docs/guides/getting-started/api-keys
+- https://supabase.com/docs/guides/database/postgres/row-level-security
+- https://supabase.com/docs/guides/auth/redirect-urls
+- https://supabase.com/docs/guides/auth/passwords
+- https://leafletjs.com/examples/quick-start/
+- https://operations.osmfoundation.org/policies/tiles/
+- https://www.ijui.rs.gov.br/cidade
+
+O banco e a conta reais não foram acessados/configurados por quem montou este pacote. É necessário executar o SQL e informar a chave pública. O site anterior no GitHub não foi alterado automaticamente.

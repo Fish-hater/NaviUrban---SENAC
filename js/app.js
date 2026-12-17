@@ -27,7 +27,7 @@
     $('language-toggle').setAttribute('aria-label', `${t('languageTitle')} (${language.toUpperCase()})`);
     document.querySelectorAll('[data-lang]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.lang === language)));
     fields.forEach(el => el.setCustomValidity(''));
-    renderMessage(); updateUser();
+    renderMessage(); updateUser(); window.NaviUrbanMap.translate();
   }
   function panel(open) { $('language-panel').hidden = !open; $('language-toggle').setAttribute('aria-expanded', String(open)); }
   $('language-toggle').addEventListener('click', () => panel($('language-panel').hidden));
@@ -60,7 +60,7 @@
   }
   function updateUser() {
     const signedIn = Boolean(user || demo);
-    $('logout').hidden = !signedIn; $('nav-login').hidden = signedIn;
+    $('logout').hidden = !signedIn; $('nav-login').hidden = signedIn; $('nav-map').hidden = !signedIn;
     $('brand').href = signedIn ? '#inicio' : '#login';
     $('user-name').textContent = demo ? t('demoUser') : user?.user_metadata?.full_name || user?.email || t('accountUser');
     document.querySelectorAll('.inline-link').forEach(el => el.href = signedIn ? '#inicio' : '#login');
@@ -76,6 +76,7 @@
     document.querySelectorAll('.nav-links a').forEach(el => { if (el.hash === '#' + route) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current'); });
     if (view === 'auth-view') setMode(route === 'cadastro' ? 'cadastro' : 'login');
     updateUser();
+    if (view === 'dashboard-view') window.NaviUrbanMap.show(client, configured); else window.NaviUrbanMap.hide(ready && !user && !demo);
   }
   window.addEventListener('hashchange', renderRoute);
   function setBusy(value) { busy = value; $('submit').disabled = busy || !ready; $('logout').disabled = busy; setTextKey('submit-label', busy || !ready ? 'loading' : mode === 'cadastro' ? 'createAccount' : 'enter'); }
@@ -127,7 +128,7 @@
       user = data.session?.user ?? null;
       client.auth.onAuthStateChange((event, session) => {
         user = session?.user ?? null;
-        if (ready) { if (event === 'SIGNED_IN' && user && !['#sobre','#como-utilizar'].includes(location.hash)) navigate('inicio'); else renderRoute(); }
+        if (ready) setTimeout(() => { if (event === 'SIGNED_IN' && user && !['#sobre','#como-utilizar'].includes(location.hash)) navigate('inicio'); else renderRoute(); },0);
       });
       if (confirmationError) { history.replaceState(null,'',location.pathname + '#login'); showMessage('emailConfirmationError', true); }
     } catch { showMessage('serviceError', true); }

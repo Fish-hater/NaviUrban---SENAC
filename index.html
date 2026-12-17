@@ -2,9 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#124ea0"><title>Ijuí Mobilidade</title>
+<meta name="theme-color" content="#124ea0"><title>NaviUrban · Ijuí</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="css/style.css">
-<script defer src="js/config.js"></script><script defer src="js/translations.js"></script><script defer src="js/app.js"></script>
+<script defer src="js/config.js"></script><script defer src="js/translations.js"></script><script defer src="js/demo-data.js"></script><script defer src="js/mobility.js"></script><script defer src="js/app.js"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="svg-defs" aria-hidden="true"><defs>
@@ -17,10 +18,15 @@
 <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
 <symbol id="route" viewBox="0 0 24 24"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h9a4 4 0 0 1 0 8H8a3 3 0 0 0 0 6h9"/></symbol>
 <symbol id="map" viewBox="0 0 24 24"><path d="m3 5 6-3 6 3 6-3v17l-6 3-6-3-6 3V5Zm6-3v17m6-14v17"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+<symbol id="locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6m2-12v6h-6"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-9 9m8 0v5H5V6h5"/></symbol>
 </defs></svg>
 <header class="header">
-<div class="nav-shell"><a class="brand" href="#login" aria-label="Ijuí Mobilidade" id="brand"><span class="brand-icon"><svg><use href="#bus"/></svg></span><span>Ijuí<span class="brand-accent">Mobilidade</span><small data-i18n="brandTag">TRANSPORTE URBANO</small></span></a>
-<nav class="nav-links" data-i18n-aria="navLabel" aria-label="Navegação principal"><a href="#sobre" data-i18n="about">Sobre nós</a><a href="#como-utilizar" data-i18n="how">Como utilizar</a></nav>
+<div class="nav-shell"><a class="brand" href="#login" aria-label="NaviUrban" id="brand"><span class="brand-icon"><svg><use href="#bus"/></svg></span><span>Navi<span class="brand-accent">Urban</span><small data-i18n="brandTag">TRANSPORTE URBANO</small></span></a>
+<nav class="nav-links" data-i18n-aria="navLabel" aria-label="Navegação principal"><a href="#inicio" id="nav-map" data-i18n="mapNav" hidden>Mapa</a><a href="#sobre" data-i18n="about">Sobre nós</a><a href="#como-utilizar" data-i18n="how">Como utilizar</a></nav>
 <div class="nav-actions"><button type="button" class="language-toggle" id="language-toggle" aria-expanded="false" aria-controls="language-panel"><svg><use href="#globe"/></svg><span id="language-code">PT-BR</span><svg class="chevron"><use href="#chevron"/></svg></button><a class="nav-login" id="nav-login" href="#login" data-i18n="loginNav">Login / Entrar</a><button class="nav-login" id="logout" hidden data-i18n="logout">Sair</button></div></div>
 <div class="language-panel" id="language-panel" hidden><div class="language-inner"><div><strong data-i18n="languageTitle">Idioma da interface</strong><p data-i18n="languageHint">Escolha o idioma em que deseja navegar.</p></div><div class="language-options" role="group" data-i18n-aria="languageTitle" aria-label="Idioma da interface"><button type="button" data-lang="pt-BR" aria-pressed="true"><span class="lang-code">PT</span><span lang="pt-BR">Português (Brasil)</span><span class="selected-mark" aria-hidden="true">✓</span></button><button type="button" data-lang="es" aria-pressed="false"><span class="lang-code">ES</span><span lang="es">Español</span><span class="selected-mark" aria-hidden="true">✓</span></button><button type="button" data-lang="en" aria-pressed="false"><span class="lang-code">EN</span><span lang="en">English</span><span class="selected-mark" aria-hidden="true">✓</span></button></div></div></div>
 </header>
@@ -36,8 +42,43 @@
 <p class="switch-auth"><span id="switch-text" data-i18n="newHere">Novo aqui?</span> <a id="switch-link" href="#cadastro" data-i18n="createAccount">Criar conta</a></p>
 <div id="demo-area" class="demo"><button type="button" id="demo-button" class="secondary" data-i18n="demoEnter">Explorar demonstração</button><p data-i18n="demoNotice">Modo de demonstração: não utilize senhas reais.</p></div></div>
 <div class="feature-strip"><span><svg><use href="#route"/></svg><span data-i18n="lines">Linhas de ônibus</span></span><span><svg><use href="#clock"/></svg><span data-i18n="times">Horários</span></span><span><svg><use href="#pin"/></svg><span data-i18n="stops">Pontos de parada</span></span></div></section>
-<section id="about-view" class="info-view view" hidden><span class="eyebrow" data-i18n="city">IJUÍ, RIO GRANDE DO SUL</span><h1 data-i18n="about">Sobre nós</h1><p data-i18n="aboutText">O Ijuí Mobilidade é um projeto em desenvolvimento para facilitar o acesso às informações do transporte coletivo da cidade de Ijuí.</p><p data-i18n="aboutText2">Queremos reunir itinerários, pontos de parada e horários em um único lugar, de forma acessível para moradores e visitantes.</p><a class="inline-link" href="#login" data-i18n="backHome">Voltar ao início</a></section>
+<section id="about-view" class="info-view view" hidden><span class="eyebrow" data-i18n="city">IJUÍ, RIO GRANDE DO SUL</span><h1 data-i18n="about">Sobre nós</h1><p data-i18n="aboutText">O NaviUrban é um projeto em desenvolvimento para facilitar o acesso às informações do transporte coletivo da cidade de Ijuí.</p><p data-i18n="aboutText2">Queremos reunir itinerários, pontos de parada e horários em um único lugar, de forma acessível para moradores e visitantes.</p><a class="inline-link" href="#login" data-i18n="backHome">Voltar ao início</a></section>
 <section id="how-view" class="info-view view" hidden><span class="eyebrow" data-i18n="guide">GUIA DE UTILIZAÇÃO</span><h1 data-i18n="how">Como utilizar</h1><p data-i18n="howText">Acompanhe as funcionalidades previstas para as próximas etapas do projeto.</p><ol class="steps"><li><strong data-i18n="step1">Encontre um ponto</strong><p data-i18n="step1Text">Consulte os pontos de ônibus disponíveis no mapa.</p></li><li><strong data-i18n="step2">Consulte os horários</strong><p data-i18n="step2Text">Veja as linhas e os horários previstos de passagem.</p></li><li><strong data-i18n="step3">Planeje seu trajeto</strong><p data-i18n="step3Text">Descubra como chegar ao ponto de embarque.</p></li></ol><a class="inline-link" href="#login" data-i18n="backHome">Voltar ao início</a></section>
-<section id="dashboard-view" class="dashboard view" hidden><div class="dashboard-head"><div><span class="eyebrow" data-i18n="city">IJUÍ, RIO GRANDE DO SUL</span><h1 data-i18n="dashboardTitle">Explore Ijuí</h1><p><span data-i18n="welcome">Bem-vindo(a),</span> <strong id="user-name"></strong></p></div><span class="status" data-i18n="development">Em desenvolvimento</span></div><div class="dashboard-grid"><aside class="tools"><h2 data-i18n="plan">Planeje seu caminho</h2><p data-i18n="planText">As opções abaixo serão integradas ao mapa nas próximas etapas.</p><div class="future-item"><svg><use href="#route"/></svg><span data-i18n="lines">Linhas de ônibus</span></div><div class="future-item"><svg><use href="#pin"/></svg><span data-i18n="stops">Pontos de parada</span></div><div class="future-item"><svg><use href="#clock"/></svg><span data-i18n="times">Horários</span></div><div class="future-item"><svg><use href="#map"/></svg><span data-i18n="directions">Como chegar</span></div></aside><div class="map-placeholder"><div><span class="card-icon"><svg><use href="#map"/></svg></span><h2 data-i18n="mapTitle">Mapa de Ijuí</h2><p data-i18n="mapText">O mapa interativo será integrado aqui. Nenhuma rota ou horário real está disponível nesta versão.</p></div></div></div></section>
-</main><footer><span>© <span id="year">2026</span> Ijuí Mobilidade</span><span data-i18n="footer">Projeto em desenvolvimento · Ijuí, RS</span></footer>
+<section id="dashboard-view" class="dashboard view" hidden>
+  <div class="dashboard-head">
+    <div><span class="eyebrow" data-i18n="city">IJUÍ, RIO GRANDE DO SUL</span><h1 data-i18n="dashboardTitle">Explore Ijuí</h1><p><span data-i18n="welcome">Bem-vindo(a),</span> <strong id="user-name"></strong></p></div>
+    <div class="data-state"><span id="data-indicator" class="data-indicator"><span></span><span id="data-label" data-i18n="dataLocal">Demonstração local</span></span><button type="button" class="icon-button" id="reload-data" data-i18n-aria="reloadData" aria-label="Atualizar dados"><svg><use href="#refresh"/></svg></button></div>
+  </div>
+  <div id="map-notice" class="map-notice" role="status"><svg><use href="#bus"/></svg><span id="notice-text" data-i18n="sampleNotice">Pontos, linhas e horários fictícios — apenas para testar a interface.</span></div>
+  <div class="mobility-grid">
+    <aside class="mobility-panel" aria-label="Pontos e linhas" data-i18n-aria="panelLabel">
+      <div class="panel-top">
+        <h2 data-i18n="findStop">Encontre seu ônibus</h2>
+        <div class="search-box"><svg><use href="#search"/></svg><input type="search" id="stop-search" autocomplete="off" data-i18n-placeholder="searchStops" data-i18n-aria="searchStops" placeholder="Buscar ponto ou linha..." aria-label="Buscar ponto ou linha..."></div>
+        <div class="filter-row">
+          <label for="line-filter" data-i18n="lineFilter">Linha</label><select id="line-filter"><option value="" data-i18n="allLines">Todas as linhas</option></select>
+        </div>
+        <div class="filter-row"><label for="day-filter" data-i18n="dayFilter">Horários</label><select id="day-filter"><option value="weekday" data-i18n="weekdays">Dias úteis</option><option value="saturday" data-i18n="saturday">Sábado</option><option value="sunday" data-i18n="sunday">Domingo</option></select></div>
+      </div>
+      <div class="panel-body" id="panel-body">
+        <section id="stop-detail" class="stop-detail" hidden aria-live="polite"></section>
+        <div class="list-header"><h3 data-i18n="nearbyStops">Pontos no mapa</h3><span id="stop-count" aria-live="polite">0</span></div>
+        <ul id="stop-list" class="stop-list"></ul>
+        <p id="empty-stops" class="empty-stops" data-i18n="noStops" hidden>Nenhum ponto encontrado.</p>
+      </div>
+    </aside>
+    <section class="map-section">
+      <div class="map-header"><div><svg><use href="#map"/></svg><strong data-i18n="mapTitle">Mapa de Ijuí</strong></div><button type="button" id="reset-map" class="map-text-button"><svg><use href="#refresh"/></svg><span data-i18n="resetMap">Centralizar</span></button></div>
+      <div class="map-wrap">
+        <div id="city-map" aria-label="Mapa interativo de Ijuí" data-i18n-aria="mapAria"></div>
+        <div id="map-unavailable" class="map-unavailable" hidden><svg><use href="#map"/></svg><strong data-i18n="mapUnavailable">Não foi possível carregar o mapa.</strong><p data-i18n="mapUnavailableHint">Você ainda pode consultar os pontos e horários na lista.</p><button type="button" class="secondary" id="retry-map" data-i18n="retryMap">Tentar carregar novamente</button></div>
+        <div id="map-controls" class="map-controls" hidden><button type="button" class="map-control" id="locate-me" data-i18n-aria="myLocation" aria-label="Minha localização"><svg><use href="#locate"/></svg></button><button type="button" class="map-control zoom-control" id="zoom-in" data-i18n-aria="zoomIn" aria-label="Aproximar">+</button><button type="button" class="map-control zoom-control" id="zoom-out" data-i18n-aria="zoomOut" aria-label="Afastar">−</button></div>
+        <div id="location-message" class="location-message" role="status" hidden></div>
+        <div id="tile-message" class="tile-message" role="status" data-i18n="tilesError" hidden>Não foi possível carregar parte do mapa. Verifique sua conexão.</div>
+      </div>
+      <div class="map-legend"><span class="legend-pin"><svg><use href="#bus"/></svg></span><span data-i18n="stopLegend">Ponto de ônibus</span><span class="legend-user"></span><span data-i18n="myLocation">Minha localização</span><a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer" data-i18n="reportMap">Reportar erro no mapa</a></div>
+    </section>
+  </div>
+</section>
+</main><footer><span>© <span id="year">2026</span> NaviUrban</span><span data-i18n="footer">Projeto em desenvolvimento · Ijuí, RS</span></footer>
 </body></html>

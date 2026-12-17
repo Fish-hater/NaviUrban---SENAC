@@ -1,3 +1,6 @@
-// Sem configuração, o site funciona como demonstração, sem criar contas.
-// Use apenas a chave pública (publishable ou anon). Nunca use service_role/secret.
-window.APP_CONFIG = { supabaseUrl: '', supabaseKey: '' };
+window.APP_CONFIG = {
+  supabaseUrl: "https://supabase.com/dashboard/project/lilrssdtdltfrfhunauh",
+  supabaseKey: "sb_publishable_44CDttusJ113DtqqAnBLVQ_P_bSqff7",
+  mapTiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  mapAttribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+};
